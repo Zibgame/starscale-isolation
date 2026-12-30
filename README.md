@@ -20,7 +20,7 @@ software. They are not an independent audit.**
 | Pictures leave without hidden metadata | Send pictures of many formats | Metadata or a file name is left, or a pixel changes | passed (2026-12-30) |
 | One proxy and one address belong to one shop | Give them to a second shop | The second shop gets them | passed (2026-12-30) |
 
-Full result: [results/2026-12-30-5.md](results/2026-12-30-5.md)
+Full result: [results/2026-12-30-6.md](results/2026-12-30-6.md)
 <!-- /latest -->
 
 Every scenario is described in [TESTS.md](TESTS.md), with the deliberate break that its tests have to notice.
@@ -29,7 +29,12 @@ described here: results only say whether they passed.
 
 The tests run against stand-ins for Etsy, the proxies and the database. No request reaches Etsy. The first result was run
 by hand on a development computer with 50 shops and 10,000 requests. A nightly run with 200 shops and 100,000 requests
-is prepared; its results will be added here once it runs.
+is prepared but has not run yet.
+
+The first three runs with 200 shops and 100,000 requests, on 2026-12-30, failed and are kept in
+[results](results/). The test itself was at fault: the computer ran out of outgoing ports, the run asked for more than the
+daily Etsy quota that StarScale enforces, and the test process crashed while closing. The test was changed, not StarScale.
+In those three runs, no request crossed from one shop to another.
 
 ## The path of a request
 
