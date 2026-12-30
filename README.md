@@ -20,7 +20,7 @@ software. They are not an independent audit.**
 | Pictures leave without hidden metadata | Send pictures of many formats | Metadata or a file name is left, or a pixel changes | passed (2026-12-30) |
 | One proxy and one address belong to one shop | Give them to a second shop | The second shop gets them | passed (2026-12-30) |
 
-Full result: [results/2026-12-30.md](results/2026-12-30.md)
+Full result: [results/2026-12-30-2.md](results/2026-12-30-2.md)
 <!-- /latest -->
 
 Every scenario is described in [TESTS.md](TESTS.md), with the deliberate break that its tests have to notice.
