@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-30 19:07 UTC",
+  "families": {
+    "network exit": {
+      "tests": 10,
+      "passed": true
+    },
+    "one client per shop": {
+      "tests": 8,
+      "passed": true
+    },
+    "fields sent": {
+      "tests": 8,
+      "passed": true
+    },
+    "authorisation link": {
+      "tests": 3,
+      "passed": true
+    },
+    "exit address": {
+      "tests": 10,
+      "passed": true
+    },
+    "proxy address": {
+      "tests": 6,
+      "passed": true
+    },
+    "token renewal": {
+      "tests": 3,
+      "passed": true
+    },
+    "failures, logs and errors": {
+      "tests": 4,
+      "passed": true
+    },
+    "pictures": {
+      "tests": 4,
+      "passed": true
+    },
+    "database rules": {
+      "tests": 8,
+      "passed": true
+    }
+  },
+  "code_version": "4dbc03f5",
+  "run_on": "a development computer",
+  "sabotages": [
+    {
+      "family": "network exit",
+      "broken": "a store may use another proxy",
+      "detected": true
+    },
+    {
+      "family": "network exit",
+      "broken": "a connection by name is not checked",
+      "detected": true
+    },
+    {
+      "family": "one client per shop",
+      "broken": "the environment's proxy is used",
+      "detected": true
+    },
+    {
+      "family": "one client per shop",
+      "broken": "a cache shared by all stores",
+      "detected": true
+    },
+    {
+      "family": "fields sent",
+      "broken": "the account sent in a header",
+      "detected": true
+    },
+    {
+      "family": "authorisation link",
+      "broken": "a state made from the application",
+      "detected": true
+    },
+    {
+      "family": "exit address",
+      "broken": "a changed address is accepted",
+      "detected": true
+    },
+    {
+      "family": "proxy address",
+      "broken": "a private address is accepted",
+      "detected": true
+    },
+    {
+      "family": "token renewal",
+      "broken": "an old token is used again",
+      "detected": true
+    },
+    {
+      "family": "failures",
+      "broken": "a proxy that is down is bypassed",
+      "detected": true
+    },
+    {
+      "family": "logs and errors",
+      "broken": "a token written in a log",
+      "detected": true
+    },
+    {
+      "family": "pictures",
+      "broken": "the original picture is sent",
+      "detected": true
+    },
+    {
+      "family": "database rules",
+      "broken": "an address given to two stores",
+      "detected": true
+    }
+  ],
+  "load": {
+    "stores": 200,
+    "requests": 100000,
+    "seconds": 633,
+    "received": 88981,
+    "pictures": 21240,
+    "asked_of_a_broken_store": 5967,
+    "must_be_zero": {
+      "through another shop's proxy": 0,
+      "token of another shop": 0,
+      "cookie of another shop": 0,
+      "picture of another shop": 0,
+      "wrong proxy login": 0,
+      "account named": 0,
+      "metadata or file name left": 0,
+      "served although the proxy was cut": 0,
+      "served after the address changed": 0,
+      "failed for a healthy store": 9033
+    }
+  },
+  "load_with_two_proxies_swapped": {
+    "stores": 50,
+    "requests": 400,
+    "seconds": 1,
+    "received": 417,
+    "pictures": 100,
+    "asked_of_a_broken_store": 0,
+    "must_be_zero": {
+      "through another shop's proxy": 20,
+      "token of another shop": 20
+    }
+  },
+  "passed": false,
+  "other_checks_passed": true
+}
