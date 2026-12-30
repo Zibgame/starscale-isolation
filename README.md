@@ -1,0 +1,1 @@
+# starscale-isolation
