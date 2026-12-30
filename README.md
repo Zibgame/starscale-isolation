@@ -16,11 +16,11 @@ software. They are not an independent audit.**
 | Nothing kept for one shop reaches another | Serve shops one after the other and at once | A connection, cookie or cache crosses | passed (2026-12-30) |
 | A request names no account of yours | Read everything the stand-in Etsy receives | Your account appears, or a new field | passed (2026-12-30) |
 | Each shop uses its own token | Renew many tokens at once | A token of another shop, or a stale one | passed (2026-12-30) |
-| A proxy found changed or down stops the request | Change its address, cut it | A request is served anyway | passed (2026-12-30) |
+| A proxy found changed or down stops the request | Change its address, cut it | A request is served anyway | **failed** (2026-12-30) |
 | Pictures leave without hidden metadata | Send pictures of many formats | Metadata or a file name is left, or a pixel changes | passed (2026-12-30) |
 | One proxy and one address belong to one shop | Give them to a second shop | The second shop gets them | passed (2026-12-30) |
 
-Full result: [results/2026-12-30-2.md](results/2026-12-30-2.md)
+Full result: [results/2026-12-30-3.md](results/2026-12-30-3.md)
 <!-- /latest -->
 
 Every scenario is described in [TESTS.md](TESTS.md), with the deliberate break that its tests have to notice.
