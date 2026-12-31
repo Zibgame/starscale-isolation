@@ -1,0 +1,89 @@
+name: results
+on:
+  schedule:
+    - cron: "47 5 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/results.yml
+permissions:
+  contents: write
+concurrency: results
+jobs:
+  results:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Download, check the shape, file
+        shell: python
+        run: |
+          import json
+          import re
+          import urllib.request
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+
+          URL = "https://starscale.app/isolation/latest.json"
+          LIMIT = 200_000
+          STALE = "**No new result for more than 48 hours. The table below is old.**"
+          DATE = r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC"
+
+
+          def moment(text):
+              return datetime.strptime(text, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)
+
+
+          def download():
+              try:
+                  with urllib.request.urlopen(URL, timeout=30) as answer:
+                      raw = answer.read(LIMIT + 1)
+                  if len(raw) > LIMIT:
+                      raise ValueError("too large")
+                  made = json.loads(raw.decode("utf-8"))
+                  date, summary, markdown, table = (made[key] for key in ("date", "summary", "markdown", "table"))
+                  if not re.fullmatch(DATE, date) or not isinstance(summary, dict) or summary.get("date") != date:
+                      raise ValueError("wrong date or summary")
+                  if not all(isinstance(text, str) and "<" not in text and "](" not in text for text in (markdown, table)):
+                      raise ValueError("unexpected markup")
+                  if not all(line.startswith("|") for line in table.strip().split("\n")):
+                      raise ValueError("not a table")
+                  if moment(date) > datetime.now(timezone.utc) + timedelta(hours=1):
+                      raise ValueError("from the future")
+                  return date, summary, markdown, table.strip()
+              except (OSError, ValueError, KeyError, TypeError) as error:
+                  print(f"::warning::No usable result: {error}")
+                  return None
+
+
+          results, readme = Path("results"), Path("README.md")
+          text = readme.read_text(encoding="utf-8")
+          known = [json.loads(path.read_text(encoding="utf-8"))["date"] for path in results.glob("*.json")]
+          newest = max(map(moment, known))
+          block = re.search(r"<!-- latest -->\n(.*?)\n<!-- /latest -->", text, re.S).group(1)
+          made = download()
+          if made and made[0] not in known and moment(made[0]) > newest:
+              date, summary, markdown, table = made
+              day, number = date[:10], 1
+              stem = day
+              while (results / f"{stem}.json").exists() or (results / f"{stem}.md").exists():
+                  number += 1
+                  stem = f"{day}-{number}"
+              (results / f"{stem}.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
+              (results / f"{stem}.md").write_text(markdown.rstrip("\n") + "\n", encoding="utf-8", newline="\n")
+              block = f"{table}\n\nFull result: [results/{stem}.md](results/{stem}.md)"
+              newest = moment(date)
+          block = block.replace(STALE + "\n\n", "")
+          if datetime.now(timezone.utc) - newest > timedelta(hours=48):
+              block = f"{STALE}\n\n{block}"
+          whole = f"<!-- latest -->\n{block}\n<!-- /latest -->"
+          text = re.sub(r"<!-- latest -->.*<!-- /latest -->", lambda _: whole, text, flags=re.S)
+          readme.write_text(text, encoding="utf-8", newline="\n")
+      - name: Commit when something changed
+        run: |
+          git add results README.md
+          git diff --cached --quiet && exit 0
+          git config user.name "Zibrian Cadinot"
+          git config user.email "143625298+Zibgame@users.noreply.github.com"
+          git commit -qm "Add nightly results"
+          git push -q origin HEAD:main
